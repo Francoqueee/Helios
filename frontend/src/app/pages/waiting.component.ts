@@ -10,7 +10,6 @@ import { HeliosEmblemComponent } from '../layout/helios-emblem.component';
     <div class="card waiting grimoire-card">
       <div class="auth-crest">
         <app-helios-emblem [size]="58" />
-        <span class="auth-eyebrow">Antesala del Gremio</span>
         <h2 class="title">Estás en la fila</h2>
       </div>
       <div class="ornament-divider" aria-hidden="true"><span>✦</span></div>

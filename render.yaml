@@ -46,7 +46,7 @@ services:
       - key: AWS_DEFAULT_REGION
         sync: false
       - key: AWS_BUCKET
-        value: helios
+        value: Helios
       - key: AWS_ENDPOINT
         sync: false
       - key: AWS_URL

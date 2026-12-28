@@ -37,7 +37,7 @@ import { CharacterCardComponent } from './character-card.component';
     @else if (characters().length === 0) {
       <div class="card empty empty-illustrated">
         <div class="empty-sigil" aria-hidden="true">⚔️</div>
-        <h3>Tu grimorio está en blanco</h3>
+        <h3>Tu aventura está por comenzar</h3>
         <p class="muted">Todavía no creaste ningún personaje para la campaña.</p>
         <a class="btn primary" routerLink="/personajes/nuevo">Crear mi primer personaje</a>
       </div>

@@ -17,9 +17,8 @@ const passwordsMatch = (g: AbstractControl): ValidationErrors | null =>
       <form class="card auth-card grimoire-card" [formGroup]="form" (ngSubmit)="submit()">
         <div class="auth-crest">
           <app-helios-emblem [size]="56" />
-          <span class="auth-eyebrow">Registro del Gremio</span>
           <h1 class="title">Únete a Helios</h1>
-          <p class="auth-lead">Tras registrarte, un admin revisará tu solicitud.</p>
+          <p class="muted small">Tras registrarte, un admin revisará tu solicitud.</p>
         </div>
 
         <div class="ornament-divider" aria-hidden="true"><span>✦</span></div>

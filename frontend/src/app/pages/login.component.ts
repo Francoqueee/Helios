@@ -14,9 +14,7 @@ import { HeliosEmblemComponent } from '../layout/helios-emblem.component';
       <form class="card auth-card grimoire-card" [formGroup]="form" (ngSubmit)="submit()">
         <div class="auth-crest">
           <app-helios-emblem [size]="62" />
-          <span class="auth-eyebrow">Crónicas de la Campaña</span>
           <h1 class="title">Helios</h1>
-          <p class="auth-lead">Entra a la taberna, aventurero.</p>
         </div>
 
         <div class="ornament-divider" aria-hidden="true"><span>✦</span></div>
