@@ -7,6 +7,7 @@ use App\Models\Character;
 use App\Models\Merchant;
 use App\Models\ShopItem;
 use App\Models\ShopPurchase;
+use App\Support\PublicStorage;
 use App\Support\Wallet;
 use Database\Seeders\ShopSeeder;
 use Illuminate\Http\JsonResponse;
@@ -197,7 +198,7 @@ class ShopController extends Controller
 
         $merchant->deletePoseFile($pose);
         $poses = $merchant->poses ?? [];
-        $poses[$pose] = $request->file('image')->store("merchants/{$merchant->id}", 'public');
+        $poses[$pose] = $request->file('image')->store("merchants/{$merchant->id}", PublicStorage::diskName());
         $merchant->poses = $poses;
         $merchant->save();
 
@@ -219,7 +220,7 @@ class ShopController extends Controller
         $data = $this->validatedItem($request);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('shop-items', 'public');
+            $data['image_path'] = $request->file('image')->store('shop-items', PublicStorage::diskName());
         }
 
         $item = $merchant->items()->create($data);
@@ -239,7 +240,7 @@ class ShopController extends Controller
         }
         if ($request->hasFile('image')) {
             $item->deleteImageFile();
-            $data['image_path'] = $request->file('image')->store('shop-items', 'public');
+            $data['image_path'] = $request->file('image')->store('shop-items', PublicStorage::diskName());
         }
 
         $item->update($data);

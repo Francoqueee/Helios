@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class ShopItem extends Model
 {
@@ -41,16 +41,12 @@ class ShopItem extends Model
 
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->image_path
-            ? Storage::disk('public')->url($this->image_path)
-            : null);
+        return Attribute::get(fn () => PublicStorage::url($this->image_path));
     }
 
     public function deleteImageFile(): void
     {
-        if ($this->image_path) {
-            Storage::disk('public')->delete($this->image_path);
-        }
+        PublicStorage::delete($this->image_path);
     }
 
     public function merchant(): BelongsTo

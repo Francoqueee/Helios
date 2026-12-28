@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class CharacterImage extends Model
 {
@@ -40,14 +40,12 @@ class CharacterImage extends Model
 
     protected function url(): Attribute
     {
-        return Attribute::get(fn () => Storage::disk('public')->url($this->path));
+        return Attribute::get(fn () => PublicStorage::url($this->path));
     }
 
     public function deleteFile(): void
     {
-        if ($this->path) {
-            Storage::disk('public')->delete($this->path);
-        }
+        PublicStorage::delete($this->path);
     }
 
     public function character(): BelongsTo

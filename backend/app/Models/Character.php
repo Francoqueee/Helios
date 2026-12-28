@@ -4,11 +4,11 @@ namespace App\Models;
 
 use App\Support\CharacterSheet;
 use App\Support\GalleryVisibility;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Character extends Model
 {
@@ -80,16 +80,12 @@ class Character extends Model
 
     protected function avatarUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->avatar_path
-            ? Storage::disk('public')->url($this->avatar_path)
-            : null);
+        return Attribute::get(fn () => PublicStorage::url($this->avatar_path));
     }
 
     public function deleteAvatarFile(): void
     {
-        if ($this->avatar_path) {
-            Storage::disk('public')->delete($this->avatar_path);
-        }
+        PublicStorage::delete($this->avatar_path);
     }
 
     public function user(): BelongsTo

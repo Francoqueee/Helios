@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Merchant extends Model
 {
@@ -38,9 +38,7 @@ class Merchant extends Model
     {
         static::deleting(function (Merchant $m) {
             foreach ($m->poses ?? [] as $path) {
-                if ($path) {
-                    Storage::disk('public')->delete($path);
-                }
+                PublicStorage::delete($path);
             }
             $m->items()->get()->each->deleteImageFile();
         });
@@ -61,8 +59,7 @@ class Merchant extends Model
             $raw = $this->poses ?? [];
             $out = [];
             foreach (self::POSES as $pose) {
-                $path = $raw[$pose] ?? null;
-                $out[$pose] = $path ? Storage::disk('public')->url($path) : null;
+                $out[$pose] = PublicStorage::url($raw[$pose] ?? null);
             }
             return $out;
         });
@@ -72,7 +69,7 @@ class Merchant extends Model
     {
         $poses = $this->poses ?? [];
         if (! empty($poses[$pose])) {
-            Storage::disk('public')->delete($poses[$pose]);
+            PublicStorage::delete($poses[$pose]);
             unset($poses[$pose]);
             $this->poses = $poses;
         }
