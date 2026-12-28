@@ -198,7 +198,7 @@ class ShopController extends Controller
 
         $merchant->deletePoseFile($pose);
         $poses = $merchant->poses ?? [];
-        $poses[$pose] = $request->file('image')->store("merchants/{$merchant->id}", PublicStorage::diskName());
+        $poses[$pose] = PublicStorage::store($request->file('image'), "merchants/{$merchant->id}");
         $merchant->poses = $poses;
         $merchant->save();
 
@@ -220,7 +220,7 @@ class ShopController extends Controller
         $data = $this->validatedItem($request);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('shop-items', PublicStorage::diskName());
+            $data['image_path'] = PublicStorage::store($request->file('image'), 'shop-items');
         }
 
         $item = $merchant->items()->create($data);
@@ -240,7 +240,7 @@ class ShopController extends Controller
         }
         if ($request->hasFile('image')) {
             $item->deleteImageFile();
-            $data['image_path'] = $request->file('image')->store('shop-items', PublicStorage::diskName());
+            $data['image_path'] = PublicStorage::store($request->file('image'), 'shop-items');
         }
 
         $item->update($data);

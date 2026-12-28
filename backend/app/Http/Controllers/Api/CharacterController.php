@@ -203,7 +203,7 @@ class CharacterController extends Controller
         ]);
 
         $character->deleteAvatarFile();
-        $character->avatar_path = $request->file('avatar')->store('avatars', PublicStorage::diskName());
+        $character->avatar_path = PublicStorage::store($request->file('avatar'), 'avatars');
         $character->save();
 
         return response()->json($character->load(['user:id,name', 'images']));
@@ -241,7 +241,7 @@ class CharacterController extends Controller
             'image.dimensions' => 'La imagen debe tener proporción 2:4 (vertical, entre 160 y 2000 px de ancho).',
         ]);
 
-        $path = $request->file('image')->store('character-images', PublicStorage::diskName());
+        $path = PublicStorage::store($request->file('image'), 'character-images');
         $nextOrder = ((int) $character->images()->max('sort_order')) + 1;
 
         $img = $character->images()->create([

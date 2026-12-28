@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -20,6 +21,14 @@ class PublicStorage
     public static function disk(): Filesystem
     {
         return Storage::disk(self::diskName());
+    }
+
+    public static function store(UploadedFile $file, string $directory): string
+    {
+        $path = $file->store($directory, self::diskName());
+        abort_if($path === false, 500, 'No se pudo guardar la imagen en el almacenamiento.');
+
+        return $path;
     }
 
     public static function url(?string $path): ?string
