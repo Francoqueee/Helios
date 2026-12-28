@@ -10,41 +10,57 @@ import { DIFFICULTY_LABELS, Difficulty, Mission, MissionStatus, STATUS_LABELS } 
   selector: 'app-missions',
   imports: [ReactiveFormsModule],
   template: `
-    <div class="page-header">
-      <h1 class="title">Misiones</h1>
-      @if (isDm) { <button class="btn primary" (click)="openForm(null)">+ Nueva misión</button> }
-    </div>
-
-    @if (loading()) { <p class="muted">Cargando…</p> }
-    @else if (missions().length === 0) {
-      <div class="card empty">No hay misiones todavía.@if (isDm) { ¡Crea la primera aventura! }</div>
-    } @else {
-      <div class="mission-list">
-        @for (m of missions(); track m.id) {
-          <article class="card mission parchment">
-            <header>
-              <h3>{{ m.title }}</h3>
-              <div class="badges">
-                <span class="badge diff-{{ m.difficulty }}">{{ diffLabels[m.difficulty] }}</span>
-                <span class="badge status-{{ m.status }}">{{ statusLabels[m.status] }}</span>
-              </div>
-            </header>
-            <p class="description">{{ m.description }}</p>
-            <p class="muted small">
-              Nivel mínimo {{ m.min_level }}
-              @if (m.reward) { · Recompensa: {{ m.reward }} }
-              @if (m.creator) { · DM: {{ m.creator.name }} }
-            </p>
-            @if (isDm) {
-              <div class="actions">
-                <button class="btn ghost small" (click)="openForm(m)">Editar</button>
-                <button class="btn danger small" (click)="remove(m)">Eliminar</button>
-              </div>
-            }
-          </article>
-        }
+    <section class="mission-board">
+      <div class="mission-board-header">
+        <div>
+          <div class="board-sign">
+            <span aria-hidden="true">📜</span>
+            <h1 class="title">Tablón de Misiones</h1>
+          </div>
+          <p class="board-subtitle">Contratos, rumores y encargos fijados en la taberna.</p>
+        </div>
+        @if (isDm) { <button class="btn primary" (click)="openForm(null)">+ Clavar nueva misión</button> }
       </div>
-    }
+
+      @if (loading()) {
+        <div class="board-empty">Leyendo los avisos del tablón…</div>
+      } @else if (missions().length === 0) {
+        <div class="board-empty empty-illustrated">
+          <div class="empty-sigil" aria-hidden="true">🕯️</div>
+          <h3>El tablón está vacío</h3>
+          <p>Todavía no hay contratos colgados en la taberna.@if (isDm) { ¡Clavá la primera aventura! }</p>
+          @if (isDm) {
+            <button class="btn primary" (click)="openForm(null)">+ Nueva misión</button>
+          }
+        </div>
+      } @else {
+        <div class="mission-grid">
+          @for (m of missions(); track m.id) {
+            <article class="card mission parchment notice-card" [class.is-completed]="m.status === 'completada'">
+              <header>
+                <h3>{{ m.title }}</h3>
+                <div class="wax-seal-wrap">
+                  <span class="wax-seal diff-{{ m.difficulty }}">{{ diffLabels[m.difficulty] }}</span>
+                  <span class="notice-status status-{{ m.status }}">{{ statusLabels[m.status] }}</span>
+                </div>
+              </header>
+              <p class="description">{{ m.description }}</p>
+              <div class="mission-meta">
+                <span>Nivel mínimo: <strong>{{ m.min_level }}</strong></span>
+                @if (m.reward) { <span>Recompensa: <strong>{{ m.reward }}</strong></span> }
+                @if (m.creator) { <span>DM: <strong>{{ m.creator.name }}</strong></span> }
+              </div>
+              @if (isDm) {
+                <div class="actions">
+                  <button class="btn ghost small" (click)="openForm(m)">Editar</button>
+                  <button class="btn danger small" (click)="askRemove(m)">Arrancar aviso</button>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
 
     @if (formOpen()) {
       <div class="modal-backdrop" (click)="formOpen.set(false)">
@@ -70,6 +86,21 @@ import { DIFFICULTY_LABELS, Difficulty, Mission, MissionStatus, STATUS_LABELS } 
         </form>
       </div>
     }
+
+    @if (pendingDelete(); as target) {
+      <div class="modal-backdrop" (click)="pendingDelete.set(null)">
+        <div class="card modal confirm-modal" (click)="$event.stopPropagation()">
+          <h2 class="title">¿Eliminar misión?</h2>
+          <p class="muted">Vas a arrancar del tablón <strong>"{{ target.title }}"</strong>. Esta acción no se puede deshacer.</p>
+          <div class="actions">
+            <button type="button" class="btn ghost" (click)="pendingDelete.set(null)" [disabled]="deleting()">Cancelar</button>
+            <button type="button" class="btn danger" (click)="confirmRemove()" [disabled]="deleting()">
+              {{ deleting() ? 'Eliminando…' : 'Sí, eliminar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `,
 })
 export class MissionsComponent implements OnInit {
@@ -87,6 +118,8 @@ export class MissionsComponent implements OnInit {
   editing = signal<Mission | null>(null);
   saving = signal(false);
   error = signal('');
+  pendingDelete = signal<Mission | null>(null);
+  deleting = signal(false);
 
   form = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(150)]],
@@ -128,8 +161,21 @@ export class MissionsComponent implements OnInit {
     });
   }
 
-  remove(m: Mission) {
-    if (!confirm(`¿Eliminar la misión "${m.title}"?`)) return;
-    this.api.deleteMission(m.id).subscribe(() => this.missions.update((l) => l.filter((x) => x.id !== m.id)));
+  askRemove(m: Mission) {
+    this.pendingDelete.set(m);
+  }
+
+  confirmRemove() {
+    const m = this.pendingDelete();
+    if (!m) return;
+    this.deleting.set(true);
+    this.api.deleteMission(m.id).subscribe({
+      next: () => {
+        this.missions.update((l) => l.filter((x) => x.id !== m.id));
+        this.deleting.set(false);
+        this.pendingDelete.set(null);
+      },
+      error: () => this.deleting.set(false),
+    });
   }
 }

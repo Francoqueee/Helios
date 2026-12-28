@@ -58,7 +58,19 @@ type GalleryFilter = 'all' | 'playable' | 'npc';
           @if (selectedImages().length > 1) {
             <div class="stage-vnav-wrap">
               <button type="button" class="stage-vnav" (click)="moveImage(-1)" aria-label="Imagen anterior del personaje" title="Imagen anterior (↑)">▲</button>
-              <span class="stage-vnav-count">{{ imageIndex() + 1 }} / {{ selectedImages().length }}</span>
+              <div class="stage-vnav-dots" role="tablist" aria-label="Imágenes del personaje">
+                @for (img of selectedImages(); track img.id; let idx = $index) {
+                  <button
+                    type="button"
+                    class="stage-dot"
+                    [class.active]="idx === imageIndex()"
+                    (click)="selectImage(idx)"
+                    [attr.aria-label]="'Ver imagen ' + (idx + 1) + ' de ' + selectedImages().length"
+                    [attr.aria-selected]="idx === imageIndex()"
+                  ></button>
+                }
+              </div>
+              <span class="stage-vnav-count">{{ imageIndex() + 1 }}/{{ selectedImages().length }}</span>
               <button type="button" class="stage-vnav" (click)="moveImage(1)" aria-label="Siguiente imagen del personaje" title="Siguiente imagen (↓)">▼</button>
             </div>
           }
@@ -250,6 +262,11 @@ export class GalleryComponent implements OnInit {
   select(i: number) {
     if (i !== this.index()) this.imageIndex.set(0);
     this.index.set(i);
+  }
+
+  selectImage(idx: number) {
+    const imgs = this.selectedImages();
+    if (idx >= 0 && idx < imgs.length) this.imageIndex.set(idx);
   }
 
   move(delta: number) {

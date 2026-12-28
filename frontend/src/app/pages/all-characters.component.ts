@@ -13,7 +13,13 @@ import { CharacterCardComponent } from './character-card.component';
     </div>
 
     @if (loading()) { <p class="muted">Cargando…</p> }
-    @else if (filtered().length === 0) { <div class="card empty">No hay personajes que mostrar.</div> }
+    @else if (filtered().length === 0) {
+      <div class="card empty empty-illustrated">
+        <div class="empty-sigil" aria-hidden="true">🛡️</div>
+        <h3>Sin personajes para mostrar</h3>
+        <p class="muted">No hay personajes jugables registrados que coincidan con la búsqueda.</p>
+      </div>
+    }
     @else {
       <div class="cards">
         @for (c of filtered(); track c.id) { <app-character-card [character]="c" [showOwner]="true" /> }

@@ -3,13 +3,17 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { formatGold } from '../core/dnd';
 import { ROLE_LABELS } from '../core/models';
+import { HeliosEmblemComponent } from './helios-emblem.component';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HeliosEmblemComponent],
   template: `
     <header class="topbar">
-      <div class="brand">⚔ Helios</div>
+      <a class="brand" [routerLink]="auth.homeRoute()">
+        <app-helios-emblem [size]="30" />
+        <span class="brand-text">Helios</span>
+      </a>
 
       <nav class="tabs">
         @if (auth.hasRole('jugador', 'dungeon_master')) {

@@ -8,22 +8,34 @@ import { Character } from '../core/models';
   imports: [RouterLink],
   template: `
     @let c = character();
-    <article class="card char-card" [class.is-dead]="!c.is_npc && c.is_dead">
+    <article
+      class="card char-card"
+      [class.is-dead]="!c.is_npc && c.is_dead"
+      [class.is-npc]="c.is_npc"
+      [class.is-principal]="!c.is_npc && !c.is_dead && markPrincipal()"
+    >
       <a class="char-portrait" [routerLink]="['/personajes', c.id]" [attr.aria-label]="'Abrir hoja de ' + c.name">
         @if (c.avatar_url) { <img [src]="c.avatar_url" [alt]="'Retrato de ' + c.name" loading="lazy" /> }
         @else { <span>{{ !c.is_npc && c.is_dead ? '💀' : c.is_npc ? '🎭' : '🧙' }}</span> }
+        @if (!c.is_npc && c.is_dead) {
+          <span class="portrait-ribbon" aria-hidden="true">Caído</span>
+        }
       </a>
       <div class="char-body">
         <header>
           <h3><a [routerLink]="['/personajes', c.id]">{{ c.name }}</a></h3>
           <div class="badges">
-            @if (c.is_npc) { <span class="badge npc">NPC</span> }
-            @else if (markPrincipal() && !c.is_dead) { <span class="badge gold">Principal</span> }
-            @if (!c.is_npc && c.is_dead) { <span class="badge dead">💀 Muerto</span> }
-            <span class="badge">Nv. {{ c.level }}</span>
+            @if (c.is_npc) { <span class="badge npc">🎭 NPC</span> }
+            @else if (markPrincipal() && !c.is_dead) { <span class="badge gold">★ Principal</span> }
+            @if (!c.is_npc && c.is_dead) { <span class="badge dead">💀 Caído</span> }
+            <span class="badge level-pill">Nv. {{ c.level }}</span>
           </div>
         </header>
-        <p class="muted">{{ c.race }} · {{ c.class }}@if (c.alignment) { · {{ c.alignment }} }</p>
+        <p class="char-meta">
+          <span class="char-class">{{ c.class || 'Sin clase' }}</span>
+          @if (c.race) { <span class="sep">·</span> <span>{{ c.race }}</span> }
+          @if (c.alignment) { <span class="sep">·</span> <span class="muted">{{ c.alignment }}</span> }
+        </p>
         @if (c.user && showOwner()) { <p class="owner">Jugador: <strong>{{ c.user.name }}</strong></p> }
         <div class="stat-row">
           @for (a of abilities; track a.key) {

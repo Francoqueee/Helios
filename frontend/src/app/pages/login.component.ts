@@ -4,25 +4,32 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../core/auth.interceptor';
 import { AuthService } from '../core/auth.service';
+import { HeliosEmblemComponent } from '../layout/helios-emblem.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, HeliosEmblemComponent],
   template: `
     <div class="auth-page">
-      <form class="card auth-card" [formGroup]="form" (ngSubmit)="submit()">
-        <h1 class="title">⚔ Helios</h1>
-        <p class="muted center">Entra a la taberna, aventurero.</p>
+      <form class="card auth-card grimoire-card" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="auth-crest">
+          <app-helios-emblem [size]="62" />
+          <span class="auth-eyebrow">Crónicas de la Campaña</span>
+          <h1 class="title">Helios</h1>
+          <p class="auth-lead">Entra a la taberna, aventurero.</p>
+        </div>
 
-        <label>Email <input type="email" formControlName="email" autocomplete="email" /></label>
-        <label>Contraseña <input type="password" formControlName="password" autocomplete="current-password" /></label>
+        <div class="ornament-divider" aria-hidden="true"><span>✦</span></div>
+
+        <label>Email <input type="email" formControlName="email" autocomplete="email" placeholder="nombre@ejemplo.com" /></label>
+        <label>Contraseña <input type="password" formControlName="password" autocomplete="current-password" placeholder="••••••••" /></label>
 
         @if (error()) { <div class="alert error">{{ error() }}</div> }
 
-        <button class="btn primary" type="submit" [disabled]="form.invalid || loading()">
-          {{ loading() ? 'Entrando…' : 'Iniciar sesión' }}
+        <button class="btn primary auth-submit" type="submit" [disabled]="form.invalid || loading()">
+          {{ loading() ? 'Abriendo las puertas…' : 'Iniciar sesión' }}
         </button>
-        <p class="muted center">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
+        <p class="muted center small">¿No tenés cuenta? <a routerLink="/registro">Registrate</a></p>
       </form>
     </div>
   `,

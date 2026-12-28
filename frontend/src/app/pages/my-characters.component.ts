@@ -35,19 +35,43 @@ import { CharacterCardComponent } from './character-card.component';
 
     @if (loading()) { <p class="muted">Cargando…</p> }
     @else if (characters().length === 0) {
-      <div class="card empty">Aún no tienes personajes. ¡Crea el primero!</div>
+      <div class="card empty empty-illustrated">
+        <div class="empty-sigil" aria-hidden="true">⚔️</div>
+        <h3>Tu grimorio está en blanco</h3>
+        <p class="muted">Todavía no creaste ningún personaje para la campaña.</p>
+        <a class="btn primary" routerLink="/personajes/nuevo">Crear mi primer personaje</a>
+      </div>
     } @else if (sorted().length === 0) {
-      <div class="card empty">No hay personajes en este filtro.</div>
+      <div class="card empty empty-illustrated">
+        <div class="empty-sigil" aria-hidden="true">🔍</div>
+        <h3>Sin coincidencias</h3>
+        <p class="muted">No tenés personajes cargados en este filtro.</p>
+      </div>
     } @else {
       <div class="cards">
         @for (c of sorted(); track c.id) {
           <app-character-card [character]="c" [markPrincipal]="isDm()">
             <div class="actions">
               <a class="btn ghost small" [routerLink]="['/personajes', c.id]">{{ !c.is_npc && c.is_dead ? 'Ver hoja' : 'Abrir hoja' }}</a>
-              <button class="btn danger small" (click)="remove(c)">Eliminar</button>
+              <button class="btn danger small" (click)="askRemove(c)">Eliminar</button>
             </div>
           </app-character-card>
         }
+      </div>
+    }
+
+    @if (pendingDelete(); as target) {
+      <div class="modal-backdrop" (click)="pendingDelete.set(null)">
+        <div class="card modal confirm-modal" (click)="$event.stopPropagation()">
+          <h2 class="title">¿Eliminar a {{ target.name }}?</h2>
+          <p class="muted">Esta acción borra la hoja y sus imágenes de forma permanente y no se puede deshacer.</p>
+          <div class="actions">
+            <button type="button" class="btn ghost" (click)="pendingDelete.set(null)" [disabled]="deleting()">Cancelar</button>
+            <button type="button" class="btn danger" (click)="confirmRemove()" [disabled]="deleting()">
+              {{ deleting() ? 'Eliminando…' : 'Sí, eliminar' }}
+            </button>
+          </div>
+        </div>
       </div>
     }
   `,
@@ -59,6 +83,8 @@ export class MyCharactersComponent implements OnInit {
   characters = signal<Character[]>([]);
   loading = signal(true);
   filter = signal<'all' | 'playable' | 'npc'>('all');
+  pendingDelete = signal<Character | null>(null);
+  deleting = signal(false);
 
   isDm = computed(() => this.auth.hasRole('dungeon_master'));
   alivePlayable = computed(() => this.characters().find((c) => !c.is_npc && !c.is_dead) ?? null);
@@ -85,11 +111,22 @@ export class MyCharactersComponent implements OnInit {
     });
   }
 
-  remove(c: Character) {
-    if (!confirm(`¿Eliminar a ${c.name}? Esta acción no se puede deshacer.`)) return;
-    this.api.deleteCharacter(c.id).subscribe(() => {
-      this.characters.update((l) => l.filter((x) => x.id !== c.id));
-      if (!c.is_npc && !c.is_dead) this.auth.setGoldTotal(0);
+  askRemove(c: Character) {
+    this.pendingDelete.set(c);
+  }
+
+  confirmRemove() {
+    const c = this.pendingDelete();
+    if (!c) return;
+    this.deleting.set(true);
+    this.api.deleteCharacter(c.id).subscribe({
+      next: () => {
+        this.characters.update((l) => l.filter((x) => x.id !== c.id));
+        if (!c.is_npc && !c.is_dead) this.auth.setGoldTotal(0);
+        this.deleting.set(false);
+        this.pendingDelete.set(null);
+      },
+      error: () => this.deleting.set(false),
     });
   }
 }
